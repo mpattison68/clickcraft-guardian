@@ -69,8 +69,9 @@ async function metricsTick() {
   await query(
     `INSERT INTO server_metrics(uptime_seconds, cpu_percent, load1, load5, load15,
        mem_total_bytes, mem_used_bytes, mem_percent, swap_total_bytes, swap_used_bytes,
-       disk_total_bytes, disk_used_bytes, disk_percent)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)`,
+       disk_total_bytes, disk_used_bytes, disk_percent, cpu_work_percent, cpu_steal_percent,
+       cpu_iowait_percent, top_processes)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17)`,
     [
       m.uptimeSeconds,
       m.cpuPercent,
@@ -85,6 +86,10 @@ async function metricsTick() {
       m.diskTotalBytes,
       m.diskUsedBytes,
       m.diskPercent,
+      m.cpuWorkPercent,
+      m.cpuStealPercent,
+      m.cpuIoWaitPercent,
+      JSON.stringify(m.topProcesses),
     ],
   );
 
@@ -117,7 +122,16 @@ async function metricsTick() {
         await query(
           `INSERT INTO docker_container_metrics(container_id, name, image, state, status_text, health, restart_count, started_at)
            VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`,
-          [c.containerId, c.name, c.image, c.state, c.statusText, c.health, c.restartCount, c.startedAt],
+          [
+            c.containerId,
+            c.name,
+            c.image,
+            c.state,
+            c.statusText,
+            c.health,
+            c.restartCount,
+            c.startedAt,
+          ],
         );
       }
     } catch (e) {
